@@ -54,6 +54,32 @@ make test
 
 생성 결과물과 업스트림 다운로드 파일은 의도적으로 git에서 무시됩니다.
 
+## 가변 폰트 및 다이나믹 서브셋
+
+```bash
+make run-variable
+```
+
+JetBrains Mono Variable v2.304와 Pretendard Variable v1.3.9를 내려받아
+`100–800` 굵기의 정자체 **Jetendard Variable**을 빌드합니다. JetBrains Mono의
+프로그래밍 리거처를 유지하고 한글을 고정폭 두 칸에 맞춥니다. 가변 빌드는
+JetBrains Mono 원본을 사용하므로 정적 빌드와 달리 Nerd Font 심볼 패치를 포함하지 않습니다.
+
+- 설치용 폰트: `fonts/ttf/JetendardVariable.ttf`
+- 웹 스타일시트: `fonts/web/variable/jetendardvariable-dynamic-subset.css`
+- 웹폰트: `fonts/web/variable/woff2-dynamic-subset/JetendardVariable.subset.<n>.woff2`
+
+웹에서는 `fonts/web/variable/` 디렉터리 전체를 배포하고 CSS를 불러오세요.
+브라우저는 화면에 표시할 문자에 필요한 WOFF2 서브셋만 가져옵니다.
+
+```html
+<link rel="stylesheet" href="/fonts/web/variable/jetendardvariable-dynamic-subset.css">
+```
+
+```css
+code { font-family: 'Jetendard Variable', monospace; }
+```
+
 ## CLI
 
 ```bash
@@ -65,6 +91,7 @@ uv run jetendard --help
 - `--latin-dir`: `JetBrainsMonoNerdFontMono-*.ttf`가 들어 있는 디렉터리
 - `--cjk-dir`: `Pretendard-*.ttf`가 들어 있는 디렉터리
 - `--all`: 전체 16개 변형 매트릭스 빌드
+- `--variable`: 정적 변형 대신 가변 TTF와 다이나믹 WOFF2 서브셋 빌드
 - `--variants`: `Regular`, `Italic`, `BoldItalic`처럼 출력 변형을 명시
 - `--weights`: 빌드할 굵기. `--styles`가 없으면 upright 변형을 선택
 - `--styles`: `normal`, `italic`, 또는 둘 다
@@ -105,7 +132,7 @@ CSS에서는 해당 변형을 여전히 italic으로 식별합니다.
 
 ## 범위
 
-Jetendard는 `JetBrainsMonoNerdFontMono`만 사용합니다.
+정적 빌드는 `JetBrainsMonoNerdFontMono`만 사용합니다.
 `JetBrainsMonoNerdFont`, `JetBrainsMonoNerdFontPropo`, 또는 리거처가 없는
 `JetBrainsMonoNL` 변형은 사용하지 않습니다. 기본 폰트가 이미 Nerd Font 패치가
 적용된 상태이므로, 이 프로젝트는 두 번째 Nerd Fonts 패치 단계를 실행하지
@@ -113,8 +140,6 @@ Jetendard는 `JetBrainsMonoNerdFontMono`만 사용합니다.
 
 `Pretendard-Black`은 기본으로 빌드되지 않습니다. 확인된
 `JetBrainsMonoNerdFontMono` 아카이브에 대응되는 Black 소스가 없기 때문입니다.
-다운로더는 향후 커스텀 굵기 작업을 위해 사용 가능한 경우 `PretendardVariable.ttf`도
-추출합니다.
 
 ## 시각 확인 샘플
 

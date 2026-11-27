@@ -54,6 +54,33 @@ Generated files are written to:
 
 Generated outputs and upstream downloads are intentionally ignored by git.
 
+## Variable font and dynamic web subsets
+
+```bash
+make run-variable
+```
+
+This downloads JetBrains Mono Variable v2.304 and Pretendard Variable v1.3.9,
+then builds **Jetendard Variable** at weights `100–800` (upright). It retains
+JetBrains Mono programming ligatures and fits Hangul to two monospace cells.
+This build uses the original JetBrains Mono Variable, not its static Nerd Font
+variants, so it does not include the Nerd Font symbol patch.
+
+- Installable font: `fonts/ttf/JetendardVariable.ttf`
+- Web stylesheet: `fonts/web/variable/jetendardvariable-dynamic-subset.css`
+- Web fonts: `fonts/web/variable/woff2-dynamic-subset/JetendardVariable.subset.<n>.woff2`
+
+Serve the entire `fonts/web/variable/` directory and load the stylesheet.
+The browser fetches only the WOFF2 subsets needed by the text it renders.
+
+```html
+<link rel="stylesheet" href="/fonts/web/variable/jetendardvariable-dynamic-subset.css">
+```
+
+```css
+code { font-family: 'Jetendard Variable', monospace; }
+```
+
 ## CLI
 
 ```bash
@@ -65,6 +92,7 @@ Important options:
 - `--latin-dir`: directory containing `JetBrainsMonoNerdFontMono-*.ttf`
 - `--cjk-dir`: directory containing `Pretendard-*.ttf`
 - `--all`: build the full 16-variant matrix
+- `--variable`: build the variable TTF and dynamic WOFF2 subsets instead of the static variants
 - `--variants`: explicit output variants such as `Regular`, `Italic`, or `BoldItalic`
 - `--weights`: weights to build; without `--styles`, this selects upright variants
 - `--styles`: `normal`, `italic`, or both
@@ -105,15 +133,13 @@ identify those variants as italic.
 
 ## Scope
 
-Jetendard only uses `JetBrainsMonoNerdFontMono`. It does not use
+Static builds only use `JetBrainsMonoNerdFontMono`. They do not use
 `JetBrainsMonoNerdFont`, `JetBrainsMonoNerdFontPropo`, or `JetBrainsMonoNL`
 no-ligature variants. Because the base font is already Nerd Font patched, this
 project does not run a second Nerd Fonts patching step.
 
 `Pretendard-Black` is not built by default because the confirmed
 `JetBrainsMonoNerdFontMono` archive does not contain a matching Black source.
-The downloader also extracts `PretendardVariable.ttf` when available for future
-custom-weight work.
 
 ## Visual Check Samples
 

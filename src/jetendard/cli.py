@@ -20,6 +20,7 @@ from jetendard.builder import (
     get_variants_by_weights_and_styles,
     merge_fonts,
 )
+from jetendard.variable import LATIN_VARIABLE_FILENAME, build_variable
 
 logger = logging.getLogger(__name__)
 
@@ -60,14 +61,14 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the Jetendard CLI parser."""
     parser = argparse.ArgumentParser(
         description=(
-            "Build Jetendard from ligature-enabled JetBrainsMono Nerd Font Mono "
-            "and Pretendard Korean glyphs."
+            "Build Jetendard from JetBrains Mono and Pretendard, as static "
+            "Nerd Font variants or an upright variable font."
         )
     )
     parser.add_argument(
         "--latin-dir",
         default="upstream/jetbrainsmono",
-        help="Directory containing JetBrainsMonoNerdFontMono TTF files.",
+        help="Directory containing JetBrains Mono source TTF files.",
     )
     parser.add_argument(
         "--cjk-dir",
@@ -124,6 +125,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--all",
         action="store_true",
         help="Build the full 16-variant Jetendard coverage matrix.",
+    )
+    parser.add_argument(
+        "--variable",
+        action="store_true",
+        help="Build an upright variable TTF and dynamic WOFF2 subsets instead of static variants.",
     )
     parser.add_argument(
         "--korean-italic-mode",
@@ -200,6 +206,26 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
+    if args.variable:
+        if args.all or args.variants or args.weights or args.styles:
+            parser.error("--variable cannot be combined with static variant selectors")
+        logging.getLogger("fontTools.subset").setLevel(logging.WARNING)
+        try:
+            build_variable(
+                Path(args.latin_dir) / LATIN_VARIABLE_FILENAME,
+                Path(args.cjk_dir),
+                Path(args.output_dir),
+                f"{args.family_name} Variable",
+                args.korean_scale,
+            )
+        except FileNotFoundError as exc:
+            logger.error("%s. Run `make run-variable` to fetch the variable sources.", exc)
+            return 1
+        except (OSError, ValueError):
+            logger.exception("Failed to build Jetendard Variable")
+            return 1
+        return 0
 
     try:
         variants = select_variants(
